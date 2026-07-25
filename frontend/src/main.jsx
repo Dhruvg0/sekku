@@ -4,9 +4,13 @@ import {
   AlertTriangle,
   ArrowRight,
   Bell,
+  BrainCircuit,
   CheckCircle2,
   ChevronRight,
   Code2,
+  Command,
+  DatabaseZap,
+  Eye,
   Gauge,
   GitBranch,
   History,
@@ -137,7 +141,12 @@ function App() {
       <main className="workspace">
         <TopBar user={user} />
         <section className="hero-panel">
-          <div>
+          <div className="hero-copy-block">
+            <div className="hero-orbit">
+              <span><BrainCircuit size={16} /> Gemini</span>
+              <span><DatabaseZap size={16} /> Chroma</span>
+              <span><Eye size={16} /> RAG</span>
+            </div>
             <p className="eyebrow">AI code intelligence</p>
             <h1>Review GitHub repositories with calm, precise signal.</h1>
             <p className="hero-copy">
@@ -196,38 +205,92 @@ function AuthShell({ mode, setMode, onSubmit, loading, error }) {
   return (
     <main className="auth-page">
       <section className="auth-brand">
-        <div className="brand-mark">S</div>
-        <p className="eyebrow">Sekku private beta</p>
-        <h1>Code review that feels focused, not frantic.</h1>
-        <p>
-          Sign in to run repository analysis, save review history, and track security,
-          performance, architecture, and quality findings in one quiet workspace.
-        </p>
+        <nav className="auth-nav">
+          <div className="auth-logo">
+            <div className="brand-mark">S</div>
+            <div>
+              <strong>Sekku</strong>
+              <span>AI Review Workspace</span>
+            </div>
+          </div>
+          <span className="auth-nav-pill"><Command size={14} /> Production review OS</span>
+        </nav>
+        <div className="auth-hero-copy">
+          <p className="eyebrow">AI code intelligence</p>
+          <h1>Ship code with a second senior reviewer in the room.</h1>
+          <p>
+            Sekku turns a GitHub repository into a structured engineering review with semantic
+            context, category scores, saved history, and fixes your team can act on.
+          </p>
+        </div>
         <div className="auth-proof">
           <span><ShieldCheck size={16} /> Structured AI review</span>
           <span><Zap size={16} /> Semantic repo context</span>
           <span><History size={16} /> Saved reports</span>
         </div>
-      </section>
-      <section className="auth-card">
-        <div className="auth-card-header">
-          <h2>{isSignup ? "Create account" : "Welcome back"}</h2>
-          <p>{isSignup ? "Start your first repository review." : "Continue your review workspace."}</p>
+        <div className="landing-showcase">
+          <div className="showcase-card score-preview">
+            <div>
+              <span className="mini-label">Repository score</span>
+              <strong>87</strong>
+            </div>
+            <div className="mini-ring" />
+          </div>
+          <div className="showcase-card finding-preview">
+            <span className="mini-label">Top finding</span>
+            <strong>Unbounded token scan</strong>
+            <p>Performance risk detected in parser loop with suggested bounded traversal.</p>
+          </div>
+          <div className="showcase-card pipeline-preview">
+            {["GitHub", "Chroma", "Gemini"].map((item) => (
+              <span key={item}><CheckCircle2 size={14} /> {item}</span>
+            ))}
+          </div>
         </div>
-        <form onSubmit={onSubmit} className="auth-form">
-          {isSignup ? <input name="name" placeholder="Full name" minLength="2" required /> : null}
-          <input name="email" type="email" placeholder="Email address" required />
-          <input name="password" type="password" placeholder="Password" minLength={isSignup ? 8 : 1} required />
-          {error ? <div className="notice error small"><AlertTriangle size={16} />{error}</div> : null}
-          <button type="submit" disabled={loading}>
-            {isSignup ? <UserPlus size={17} /> : <LockKeyhole size={17} />}
-            {loading ? "Working" : isSignup ? "Create account" : "Sign in"}
-          </button>
-        </form>
-        <button className="text-button" type="button" onClick={() => setMode(isSignup ? "login" : "signup")}>
-          {isSignup ? "Already have an account? Sign in" : "New here? Create an account"}
-        </button>
+        <div className="landing-metrics">
+          <div><strong>4</strong><span>review lenses</span></div>
+          <div><strong>RAG</strong><span>repo context</span></div>
+          <div><strong>JSON</strong><span>typed output</span></div>
+        </div>
       </section>
+      <aside className="auth-side">
+        <section className="auth-card">
+          <div className="auth-card-header">
+            <p className="eyebrow">Workspace access</p>
+            <h2>{isSignup ? "Create account" : "Welcome back"}</h2>
+            <p>{isSignup ? "Start your first repository review." : "Continue your review workspace."}</p>
+          </div>
+          <form onSubmit={onSubmit} className="auth-form">
+            {isSignup ? <input name="name" placeholder="Full name" minLength="2" required /> : null}
+            <input name="email" type="email" placeholder="Email address" required />
+            <input name="password" type="password" placeholder="Password" minLength={isSignup ? 8 : 1} required />
+            {error ? <div className="notice error small"><AlertTriangle size={16} />{error}</div> : null}
+            <button type="submit" disabled={loading}>
+              {isSignup ? <UserPlus size={17} /> : <LockKeyhole size={17} />}
+              {loading ? "Working" : isSignup ? "Create account" : "Sign in"}
+            </button>
+          </form>
+          <button className="text-button" type="button" onClick={() => setMode(isSignup ? "login" : "signup")}>
+            {isSignup ? "Already have an account? Sign in" : "New here? Create an account"}
+          </button>
+        </section>
+        <section className="auth-insight-card">
+          <div className="insight-header">
+            <Sparkles size={18} />
+            <span>Latest AI review</span>
+          </div>
+          <div className="insight-row">
+            <strong>Security</strong>
+            <span>100</span>
+          </div>
+          <div className="insight-row">
+            <strong>Performance</strong>
+            <span>82</span>
+          </div>
+          <div className="insight-bar"><span /></div>
+          <p>Prioritized findings with file, line, severity, and concrete remediation guidance.</p>
+        </section>
+      </aside>
     </main>
   );
 }
@@ -294,6 +357,7 @@ function TopBar({ user }) {
 
 function ScoreOverview({ review }) {
   const scores = review.category_scores || {};
+  const severityCounts = countSeverity(review.findings || []);
   const cards = [
     ["Security", scores.security, ShieldCheck],
     ["Performance", scores.performance, Zap],
@@ -305,6 +369,7 @@ function ScoreOverview({ review }) {
       <div className="score-hero">
         <div className="score-ring" style={{ "--score": review.overall_score }}>
           <span>{review.overall_score}</span>
+          <small>score</small>
         </div>
         <div>
           <p className="eyebrow">Latest report</p>
@@ -315,6 +380,20 @@ function ScoreOverview({ review }) {
             <span>{review.findings?.length || 0} findings</span>
             <span>{review.cache?.review_results_hit ? "Cache hit" : "Fresh AI review"}</span>
           </div>
+        </div>
+      </div>
+      <div className="severity-strip">
+        <div className="severity-tile critical">
+          <span>{severityCounts.CRITICAL}</span>
+          <strong>Critical</strong>
+        </div>
+        <div className="severity-tile warning">
+          <span>{severityCounts.WARNING}</span>
+          <strong>Warnings</strong>
+        </div>
+        <div className="severity-tile info">
+          <span>{severityCounts.INFO}</span>
+          <strong>Info</strong>
         </div>
       </div>
       <div className="metric-grid">
@@ -440,9 +519,15 @@ function SystemPanel({ review }) {
         </div>
       </div>
       <div className="pipeline-list">
-        {["GitHub fetch", "Chroma index", "Semantic context", "Gemini review"].map((label, index) => (
+        {[
+          ["GitHub fetch", GitBranch],
+          ["Chroma index", DatabaseZap],
+          ["Semantic context", BrainCircuit],
+          ["Gemini review", Sparkles],
+        ].map(([label, Icon], index) => (
           <div key={label}>
             <span className={review ? "done" : ""}>{review ? <CheckCircle2 size={14} /> : index + 1}</span>
+            <Icon size={16} />
             {label}
           </div>
         ))}
@@ -500,6 +585,16 @@ function normalizeGithubUrl(value) {
 
 function repoLabel(repository = {}) {
   return `${repository.owner || "owner"}/${repository.name || "repository"}`;
+}
+
+function countSeverity(findings) {
+  return findings.reduce(
+    (counts, finding) => {
+      counts[finding.severity] = (counts[finding.severity] || 0) + 1;
+      return counts;
+    },
+    { CRITICAL: 0, WARNING: 0, INFO: 0 },
+  );
 }
 
 function titleCase(value) {
