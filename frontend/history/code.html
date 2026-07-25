@@ -1,0 +1,347 @@
+<!DOCTYPE html><html class="dark" lang="en" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title class="">Sekku | Review History</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&amp;family=JetBrains+Mono:wght@100..800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "error-container": "#93000a",
+                        "background": "#111317",
+                        "surface-dim": "#111317",
+                        "on-error-container": "#ffdad6",
+                        "tertiary-container": "#45dd73",
+                        "inverse-surface": "#e2e2e6",
+                        "on-primary-fixed": "#001f27",
+                        "primary-fixed": "#b4ebff",
+                        "on-tertiary-fixed": "#002109",
+                        "on-error": "#690005",
+                        "surface-bright": "#37393d",
+                        "secondary": "#d2bbff",
+                        "on-background": "#e2e2e6",
+                        "surface-container-lowest": "#0c0e11",
+                        "outline-variant": "#3c494e",
+                        "on-tertiary": "#003915",
+                        "secondary-fixed": "#eaddff",
+                        "on-primary": "#003642",
+                        "surface-container": "#1e2023",
+                        "surface-tint": "#3cd7ff",
+                        "error": "#ffb4ab",
+                        "surface-variant": "#333538",
+                        "surface-container-low": "#1a1c1f",
+                        "surface": "#111317",
+                        "surface-container-highest": "#333538",
+                        "secondary-fixed-dim": "#d2bbff",
+                        "primary-fixed-dim": "#3cd7ff",
+                        "primary": "#a8e8ff",
+                        "on-secondary-fixed-variant": "#5a00c6",
+                        "inverse-primary": "#00677e",
+                        "on-tertiary-container": "#005d27",
+                        "on-surface-variant": "#bbc9cf",
+                        "on-primary-container": "#00586b",
+                        "tertiary": "#66fa8c",
+                        "surface-container-high": "#282a2d",
+                        "on-secondary-container": "#c9aeff",
+                        "primary-container": "#00d4ff",
+                        "secondary-container": "#6001d1",
+                        "on-tertiary-fixed-variant": "#005321",
+                        "tertiary-fixed-dim": "#4ae176",
+                        "on-primary-fixed-variant": "#004e5f",
+                        "tertiary-fixed": "#6bff8f",
+                        "on-surface": "#e2e2e6",
+                        "on-secondary": "#3f008e",
+                        "on-secondary-fixed": "#25005a",
+                        "inverse-on-surface": "#2f3034",
+                        "outline": "#859398"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "xl": "40px",
+                        "xs": "4px",
+                        "unit": "4px",
+                        "sm": "8px",
+                        "margin-mobile": "16px",
+                        "gutter": "16px",
+                        "margin-desktop": "32px",
+                        "md": "16px",
+                        "lg": "24px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Geist"],
+                        "label-caps": ["Geist"],
+                        "headline-lg": ["Geist"],
+                        "code-sm": ["JetBrains Mono"],
+                        "code-md": ["JetBrains Mono"],
+                        "headline-md": ["Geist"],
+                        "display-lg": ["Geist"],
+                        "body-md": ["Geist"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "code-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+                        "code-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { background-color: #0d0f12; color: #e2e2e6; }
+        .glass-panel { background: rgba(22, 27, 34, 0.5); backdrop-filter: blur(12px); border: 1px solid #21262d; }
+        .ambient-shadow { box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
+        .table-row-hover:hover { background-color: rgba(33, 38, 45, 0.5); }
+        .border-base { border-color: #21262d; }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #333538; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3c494e; }
+    </style>
+</head>
+<body class="font-body-md text-body-md flex h-screen overflow-hidden antialiased selection:bg-primary-container selection:text-on-primary-container">
+<!-- SideNavBar -->
+<aside class="docked fixed left-0 h-screen w-[280px] bg-surface-container-low dark:bg-surface-container-low border-r border-outline-variant flex flex-col gap-sm p-md z-20">
+<!-- Header -->
+<div class="flex items-center gap-md mb-lg px-sm">
+<div class="w-8 h-8 rounded bg-primary-container flex items-center justify-center text-on-primary-container font-bold">C</div>
+<div>
+<h1 class="font-headline-sm text-headline-sm text-on-surface">Project Alpha</h1>
+<p class="text-on-surface-variant text-xs">main branch</p>
+</div>
+</div>
+<!-- Navigation -->
+<nav class="flex-1 flex flex-col gap-xs">
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-variant rounded-lg transition-all duration-200 ease-in-out font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined text-[20px]">folder</span>
+                Files
+            </a>
+<a class="flex items-center gap-md px-md py-sm bg-secondary-container text-on-secondary-container rounded-lg transition-all duration-200 ease-in-out font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">history</span>
+                History
+            </a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-variant rounded-lg transition-all duration-200 ease-in-out font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined text-[20px]">commit</span>
+                Commits
+            </a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-variant rounded-lg transition-all duration-200 ease-in-out font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined text-[20px]">group</span>
+                Reviewers
+            </a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-variant rounded-lg transition-all duration-200 ease-in-out font-label-caps text-label-caps mt-auto" href="#">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+                Settings
+            </a>
+<a class="flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-variant rounded-lg transition-all duration-200 ease-in-out font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined text-[20px]">feedback</span>
+                Feedback
+            </a>
+</nav>
+<!-- CTA -->
+<button class="mt-md w-full py-sm px-md bg-primary text-on-primary rounded font-label-caps text-label-caps hover:bg-primary-container transition-colors">
+            Run Analysis
+        </button>
+</aside>
+<!-- Main Content Wrapper -->
+<div class="ml-[280px] flex-1 flex flex-col h-screen overflow-hidden">
+<!-- TopNavBar -->
+<header class="bg-surface-container dark:bg-surface-container flex justify-between items-center px-margin-desktop w-full h-16 border-b border-outline-variant shrink-0 z-10">
+<div class="flex items-center gap-lg">
+<div class="font-headline-md text-headline-md font-bold text-primary dark:text-primary">Sekku</div>
+<nav class="hidden md:flex gap-lg h-full items-center pt-1">
+<a class="text-on-surface-variant dark:text-on-surface-variant hover:text-primary-container dark:hover:text-primary-container transition-colors font-body-md text-body-md h-full flex items-center" href="#">Dashboard</a>
+<a class="text-primary dark:text-primary font-bold border-b-2 border-primary h-full flex items-center hover:text-primary-container dark:hover:text-primary-container transition-colors font-body-md text-body-md" href="#">History</a>
+<a class="text-on-surface-variant dark:text-on-surface-variant hover:text-primary-container dark:hover:text-primary-container transition-colors font-body-md text-body-md h-full flex items-center" href="#">Docs</a>
+</nav>
+</div>
+<div class="flex items-center gap-md">
+<div class="relative hidden lg:block">
+<span class="material-symbols-outlined absolute left-sm top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+<input class="bg-[#090a0c] border border-outline-variant rounded pl-[32px] pr-sm py-[4px] text-body-md font-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary w-48 transition-all" placeholder="Search..." type="text">
+</div>
+<span class="text-xs px-2 py-1 border border-outline-variant rounded text-on-surface-variant font-code-sm">Pro</span>
+<div class="w-8 h-8 rounded-full bg-surface-variant overflow-hidden border border-outline-variant">
+<img alt="User avatar" class="w-full h-full object-cover" data-alt="A close-up studio portrait of a young professional woman with dark hair pulled back, lit with soft, cinematic high-key lighting. The background is a pure, minimalist dark gray perfectly matching the UI dark mode palette. She has a subtle, confident expression. The overall aesthetic is clean, premium, and modern, suitable for an enterprise tech avatar." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDNPuJ5HkJTV6PcTPdgeeqg-nMeUvDmHaOTwmDAYsDihY1qyjlQbsL5WHKgFAJOsRGSroGPTSCO391s5o6QrQ3YlTOqSrCBCMnXZJTX7FlEyz0sNQ9ezumTWlRT9tVAoFzSRv0cAQYWKo4kl8OcRzhX3VYgI6TgMWFnoqq4V_bUL5jmhbsvaMUJ9eAkvYjqcI7ZZh2Ls41726hGCDZC4rxtVB4Q5dG1waptujhwCCW0TjISYOx3EzYT-mxqsMxuxEslhrAWBYMApJI">
+</div>
+</div>
+</header>
+<!-- Main Canvas -->
+<main class="flex-1 overflow-y-auto p-margin-desktop bg-[#0d0f12]">
+<!-- Page Header -->
+<div class="flex justify-between items-end mb-lg">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">Sekku | Review History</h2>
+<p class="text-[#7d8590] mt-xs font-body-md">12 repositories analyzed</p>
+</div>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-sm top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+<input class="bg-[#161b22] border border-[#21262d] rounded pl-[32px] pr-sm py-sm text-body-md font-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary w-64 transition-all glass-panel" placeholder="Search repositories..." type="text">
+</div>
+</div>
+<!-- Data Table -->
+<div class="glass-panel rounded-lg overflow-hidden">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-[#21262d] bg-[#111418]">
+<th class="py-md px-lg font-label-caps text-label-caps text-on-surface-variant w-[30%]">Repository</th>
+<th class="py-md px-md font-label-caps text-label-caps text-on-surface-variant">Branch</th>
+<th class="py-md px-md font-label-caps text-label-caps text-on-surface-variant">Score</th>
+<th class="py-md px-md font-label-caps text-label-caps text-on-surface-variant">Status</th>
+<th class="py-md px-md font-label-caps text-label-caps text-on-surface-variant">Date</th>
+<th class="py-md px-lg font-label-caps text-label-caps text-on-surface-variant text-right">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-[#21262d]">
+<!-- Row 1 -->
+<tr class="table-row-hover transition-colors group">
+<td class="py-md px-lg font-code-md text-code-md text-primary-container">vercel/next.js</td>
+<td class="py-md px-md font-code-sm text-code-sm text-on-surface">
+<span class="bg-[#21262d] px-2 py-1 rounded text-on-surface-variant">main</span>
+</td>
+<td class="py-md px-md font-code-md text-code-md flex items-center gap-sm text-on-surface">
+<span class="w-2 h-2 rounded-full bg-tertiary-container shadow-[0_0_8px_rgba(69,221,115,0.4)]"></span>
+                                88
+                            </td>
+<td class="py-md px-md">
+<span class="inline-flex items-center gap-1 text-xs text-tertiary-container font-label-caps">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+                                    Completed
+                                </span>
+</td>
+<td class="py-md px-md font-code-sm text-code-sm text-on-surface-variant">May 18 2026</td>
+<td class="py-md px-lg text-right">
+<button class="px-sm py-1 border border-[#00d4ff] text-[#00d4ff] rounded font-label-caps text-label-caps hover:bg-[rgba(0,212,255,0.1)] transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100">
+                                    View Report
+                                </button>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="table-row-hover transition-colors group">
+<td class="py-md px-lg font-code-md text-code-md text-primary-container">facebook/react</td>
+<td class="py-md px-md font-code-sm text-code-sm text-on-surface">
+<span class="bg-[#21262d] px-2 py-1 rounded text-on-surface-variant">main</span>
+</td>
+<td class="py-md px-md font-code-md text-code-md flex items-center gap-sm text-on-surface">
+<span class="w-2 h-2 rounded-full bg-[#fbbf24] shadow-[0_0_8px_rgba(251,191,36,0.4)]"></span>
+                                71
+                            </td>
+<td class="py-md px-md">
+<span class="inline-flex items-center gap-1 text-xs text-[#fbbf24] font-label-caps">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+                                    Completed
+                                </span>
+</td>
+<td class="py-md px-md font-code-sm text-code-sm text-on-surface-variant">May 15 2026</td>
+<td class="py-md px-lg text-right">
+<button class="px-sm py-1 border border-[#00d4ff] text-[#00d4ff] rounded font-label-caps text-label-caps hover:bg-[rgba(0,212,255,0.1)] transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100">
+                                    View Report
+                                </button>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="table-row-hover transition-colors group">
+<td class="py-md px-lg font-code-md text-code-md text-primary-container">django/django</td>
+<td class="py-md px-md font-code-sm text-code-sm text-on-surface">
+<span class="bg-[#21262d] px-2 py-1 rounded text-on-surface-variant">master</span>
+</td>
+<td class="py-md px-md font-code-md text-code-md flex items-center gap-sm text-on-surface">
+<span class="w-2 h-2 rounded-full bg-error shadow-[0_0_8px_rgba(255,180,171,0.4)]"></span>
+                                54
+                            </td>
+<td class="py-md px-md">
+<span class="inline-flex items-center gap-1 text-xs text-error font-label-caps">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+                                    Completed
+                                </span>
+</td>
+<td class="py-md px-md font-code-sm text-code-sm text-on-surface-variant">May 12 2026</td>
+<td class="py-md px-lg text-right">
+<button class="px-sm py-1 border border-[#00d4ff] text-[#00d4ff] rounded font-label-caps text-label-caps hover:bg-[rgba(0,212,255,0.1)] transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100">
+                                    View Report
+                                </button>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="table-row-hover transition-colors group">
+<td class="py-md px-lg font-code-md text-code-md text-primary-container">expressjs/express</td>
+<td class="py-md px-md font-code-sm text-code-sm text-on-surface">
+<span class="bg-[#21262d] px-2 py-1 rounded text-on-surface-variant">main</span>
+</td>
+<td class="py-md px-md font-code-md text-code-md flex items-center gap-sm text-on-surface">
+<span class="w-2 h-2 rounded-full bg-tertiary-container shadow-[0_0_8px_rgba(69,221,115,0.4)]"></span>
+                                91
+                            </td>
+<td class="py-md px-md">
+<span class="inline-flex items-center gap-1 text-xs text-tertiary-container font-label-caps">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+                                    Completed
+                                </span>
+</td>
+<td class="py-md px-md font-code-sm text-code-sm text-on-surface-variant">May 10 2026</td>
+<td class="py-md px-lg text-right">
+<button class="px-sm py-1 border border-[#00d4ff] text-[#00d4ff] rounded font-label-caps text-label-caps hover:bg-[rgba(0,212,255,0.1)] transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100">
+                                    View Report
+                                </button>
+</td>
+</tr>
+<!-- Row 5 -->
+<tr class="table-row-hover transition-colors group">
+<td class="py-md px-lg font-code-md text-code-md text-on-surface-variant">some-user/private-repo</td>
+<td class="py-md px-md font-code-sm text-code-sm text-on-surface">
+<span class="bg-[#21262d] px-2 py-1 rounded text-on-surface-variant">dev</span>
+</td>
+<td class="py-md px-md font-code-md text-code-md text-on-surface-variant">—</td>
+<td class="py-md px-md">
+<span class="inline-flex items-center gap-1 text-xs text-error font-label-caps">
+<span class="material-symbols-outlined text-[14px]">error</span>
+                                    Failed
+                                </span>
+</td>
+<td class="py-md px-md font-code-sm text-code-sm text-on-surface-variant">May 8 2026</td>
+<td class="py-md px-lg text-right">
+<button class="px-sm py-1 border border-[#00d4ff] text-[#00d4ff] rounded font-label-caps text-label-caps hover:bg-[rgba(0,212,255,0.1)] transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100">
+                                    Retry
+                                </button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination (Placeholder for UI completeness) -->
+<div class="flex justify-between items-center mt-lg text-on-surface-variant">
+<span class="font-body-md text-sm">Showing 1 to 5 of 12 entries</span>
+<div class="flex gap-2">
+<button class="w-8 h-8 flex items-center justify-center rounded border border-[#21262d] hover:bg-[#21262d] transition-colors disabled:opacity-50" disabled="">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<button class="w-8 h-8 flex items-center justify-center rounded bg-[#21262d] text-on-surface">1</button>
+<button class="w-8 h-8 flex items-center justify-center rounded border border-[#21262d] hover:bg-[#21262d] transition-colors">2</button>
+<button class="w-8 h-8 flex items-center justify-center rounded border border-[#21262d] hover:bg-[#21262d] transition-colors">3</button>
+<button class="w-8 h-8 flex items-center justify-center rounded border border-[#21262d] hover:bg-[#21262d] transition-colors">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+</main>
+</div>
+
+
+</body></html>

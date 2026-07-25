@@ -1,0 +1,1 @@
+"""Sekku backend application package."""

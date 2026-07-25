@@ -1,0 +1,382 @@
+<!DOCTYPE html><html class="dark" lang="en" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title class="">Sekku | Dashboard Overview</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-surface": "#e2e2e6",
+                        "on-secondary-container": "#c9aeff",
+                        "on-tertiary": "#003915",
+                        "on-tertiary-container": "#005d27",
+                        "surface": "#111317",
+                        "surface-variant": "#333538",
+                        "background": "#111317",
+                        "error": "#ffb4ab",
+                        "surface-container-highest": "#333538",
+                        "surface-container-high": "#282a2d",
+                        "primary-fixed-dim": "#3cd7ff",
+                        "outline": "#859398",
+                        "on-tertiary-fixed-variant": "#005321",
+                        "on-secondary-fixed-variant": "#5a00c6",
+                        "surface-tint": "#3cd7ff",
+                        "surface-bright": "#37393d",
+                        "secondary": "#d2bbff",
+                        "surface-container-lowest": "#0c0e11",
+                        "secondary-fixed-dim": "#d2bbff",
+                        "on-primary-fixed-variant": "#004e5f",
+                        "on-error": "#690005",
+                        "surface-container": "#1e2023",
+                        "inverse-surface": "#e2e2e6",
+                        "surface-container-low": "#1a1c1f",
+                        "on-error-container": "#ffdad6",
+                        "on-background": "#e2e2e6",
+                        "inverse-primary": "#00677e",
+                        "on-primary": "#003642",
+                        "on-primary-container": "#00586b",
+                        "outline-variant": "#3c494e",
+                        "on-primary-fixed": "#001f27",
+                        "primary-fixed": "#b4ebff",
+                        "on-secondary": "#3f008e",
+                        "on-secondary-fixed": "#25005a",
+                        "error-container": "#93000a",
+                        "tertiary": "#66fa8c",
+                        "secondary-container": "#6001d1",
+                        "tertiary-fixed": "#6bff8f",
+                        "tertiary-fixed-dim": "#4ae176",
+                        "primary-container": "#00d4ff",
+                        "inverse-on-surface": "#2f3034",
+                        "on-surface-variant": "#bbc9cf",
+                        "tertiary-container": "#45dd73",
+                        "on-tertiary-fixed": "#002109",
+                        "secondary-fixed": "#eaddff",
+                        "primary": "#a8e8ff",
+                        "surface-dim": "#111317"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "margin-desktop": "32px",
+                        "lg": "24px",
+                        "xs": "4px",
+                        "md": "16px",
+                        "unit": "4px",
+                        "gutter": "16px",
+                        "margin-mobile": "16px",
+                        "sm": "8px",
+                        "xl": "40px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Geist"],
+                        "code-md": ["JetBrains Mono"],
+                        "body-md": ["Geist"],
+                        "body-lg": ["Geist"],
+                        "code-sm": ["JetBrains Mono"],
+                        "headline-md": ["Geist"],
+                        "display-lg": ["Geist"],
+                        "label-caps": ["Geist"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "code-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "code-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #0d0f12; /* Base Surface */
+            color: #e2e2e6;
+        }
+        /* Custom scrollbar for webkit */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333538;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3c494e;
+        }
+        
+        .ai-gradient-border {
+            position: relative;
+        }
+        .ai-gradient-border::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1px;
+            background: linear-gradient(135deg, #a8e8ff, #d2bbff);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="font-body-md text-body-md bg-background text-on-surface h-screen overflow-hidden flex flex-col selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopNavBar -->
+<header class="flex justify-between items-center px-margin-desktop w-full h-16 bg-surface-container dark:bg-surface-container text-primary-container dark:text-primary-container font-body-md text-body-md docked full-width top-0 border-b border-outline-variant flat no shadows shrink-0 z-50">
+<div class="flex items-center gap-md">
+<div class="flex items-center gap-sm">
+<img alt="Sekku Lightning Bolt Logo" class="w-6 h-6 object-contain" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAD6klEQVR4AeyYS4sVRxTHf2dIDJIsssgiJoREwhCSuaLEXbLLJoiPjY9BEPVLuJJhVMSFX0IQF+qIG187N25c+LZHVAYfqOhGFDe+YI6n7p2xb1VX3759b7VcwcM53VXVVafOvx7nVPUYnzl9AVA5gbP6H5nOmdw1+b+yfs0Kzc5ApiuZ57TZ9LvJOMpBeyfl5gBk+qMZfAZh6UeLhd9ITM0BUBt54efA3kdBfuhsMwAyPW4jv7pgnfKAxJQewKxOm42bTYosjDiATNfbut9DGY30DDiPoxwrs71dPrIzcEuX2cj7HgfemNGvTHIeyRnIdIn5+rO2aUOPs8VAfZ1bb6mvuG/PpJxiEx8xi1aZ5CxM8w0XDVQeA5TX/CnP80ppUsMBiHucGSZkH2/xg5ZwjwZocABxj3PNbNxmgo2+D6CB9Y/RYADiHuep6VtDS97ZG+bxATTggTCqD8CdceCcjbC/vsEZ/8x0djg894zEDDiP44yHZR0rF57CpI389YVc56WM4AwohwHf48CUGX+KkIRfg6IZuw/oEHLV2v4b6KT/JZTplC2bSU+Bi7wt2e+VLWbCGVgsH/y9CuVo2Lw/AJlusob7THJWLvMdOykj4WHZpyHKX4RtqwHc0r8N+WHoaqo8QVjHcnHHha4PXnLacnMm6VjYHSrrDcB5nPn2xcT3OMJaWpJ7nFCry7fkhNUZN5HaAjNOhSfCtOkp7LVyAHU8jtfTkJnZ6H2iE90jqssBwBGr73ucklGwemm4KrpHeokDqDkKEb31i/qJ7hGtRQCZbkCJ3ao2mx+u78dv6m1rt5Fe5PYauCO5v9fGWEfFXisCgAO9+qr9TfjD2uw1ifMjXWoD5v4d/RRU2MZfciUoK2SLAJTvSU9hVM57eMkhhNV5QTs1xQo52U5VPIoAxtiKcqOiXd3P8aCWRaI7Fm3Lonuk1yKACblg6Ffa2qvvv1vSaSNs8fqKnUSdxwE/uoO7T+ygBhUB1GhcWrXqLjCgx4n11wyAXneBjsepvk/ErI2UNQNAid8FGojuzQAon4Hk0b0ZAMpyumkJD5itd8ahT0oP4I7+gOBH1Pf8Y645jO7XzNP53qpPo7urpQfwDn/9Y6Tm2+31kZXHll5jMjSnBzCGv3zcbDhZNFV5jVB5xlmsXvVODyCMAaEFwiQt8f9ghHVq5NMDCD1QtzEN3CfSA1CKe4A2ld6q2l8HfKQH4P4HhcYol/iW7WFxinx6APBLYNhT27Tr6f0HI2jSf7YJAE+6un+DsJaKW1VX/drJ9ACUXWaF+x801zZ+Qq5avjFOD2CFnLERH2/LhJxvzPIFxekBLCj+VK8PAAAA///6ZnQLAAAABklEQVQDAAEwYnAte5GCAAAAAElFTkSuQmCC">
+<span class="font-headline-md text-headline-md font-bold text-primary dark:text-primary">Sekku</span>
+</div>
+<nav class="hidden md:flex items-center gap-lg ml-xl h-full">
+<a class="h-full flex items-center text-primary dark:text-primary font-bold border-b-2 border-primary pb-1 hover:text-primary-container dark:hover:text-primary-container transition-colors Active: scale-95 transition-transform" href="#">Dashboard</a>
+<a class="h-full flex items-center text-on-surface-variant dark:text-on-surface-variant hover:text-primary-container dark:hover:text-primary-container transition-colors" href="#">History</a>
+<a class="h-full flex items-center text-on-surface-variant dark:text-on-surface-variant hover:text-primary-container dark:hover:text-primary-container transition-colors" href="#">Docs</a>
+</nav>
+</div>
+<div class="flex items-center gap-md">
+<div class="relative hidden sm:block">
+<span class="material-symbols-outlined absolute left-sm top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+<input class="bg-[#090a0c] border border-outline-variant text-on-surface rounded font-code-sm text-code-sm pl-8 pr-sm py-[6px] focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container w-64 transition-all" placeholder="Search files, commits..." type="text">
+<div class="absolute right-sm top-1/2 -translate-y-1/2 flex gap-xs">
+<span class="bg-surface-variant text-on-surface-variant px-1 rounded text-[10px] font-code-sm">⌘</span>
+<span class="bg-surface-variant text-on-surface-variant px-1 rounded text-[10px] font-code-sm">K</span>
+</div>
+</div>
+<button class="bg-surface-variant hover:bg-surface-container-highest text-on-surface px-md py-sm rounded-DEFAULT border border-outline-variant transition-colors font-label-caps text-label-caps">
+                Pro
+            </button>
+<div class="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container font-bold border border-outline-variant overflow-hidden">
+<img alt="User avatar" class="w-full h-full object-cover" data-alt="A close-up studio portrait of a professional developer in a dark, tech-focused environment. Soft, dramatic rim lighting outlines their profile against a pitch-black background, highlighting a look of deep concentration. The overall aesthetic matches a modern, dark-mode technical interface with subtle cyan undertones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDZu7JG7OEFwoItIvAGJ3vjQynxqvQ5rjfk4Dwhus6RbePfgMqZMUUnGE6UXXkd2qrlSuAyEvX3ZRUvwJ7mEg5RrL2DUmevDHtfzQFgIIDAn34QAowqmtI2fcxt9P6vxV8ZGM3XepsBUyqTQ34-f83TyQNMXgL5mZBAtOvtp-UN2A4Z8BwC9Yza-sylTLGuzHRFlT58RWVta8TbLkX3bYA-UR6MrScQQ7JBfGztu9QYnvFAyOkpvEWJQ8NBGAZXkb0Dpe9u4dSkxhc">
+</div>
+</div>
+</header>
+<div class="flex flex-1 overflow-hidden">
+<!-- SideNavBar -->
+<nav class="hidden md:flex flex-col gap-sm p-md bg-surface-container-low dark:bg-surface-container-low text-primary-container dark:text-primary-container font-label-caps text-label-caps docked fixed left-0 h-screen w-[280px] border-r border-outline-variant flat no shadows z-40 overflow-y-auto shrink-0 relative">
+<div class="mb-lg px-sm">
+<div class="font-headline-sm text-headline-sm text-on-surface font-bold">Project Alpha</div>
+<div class="text-on-surface-variant mt-xs flex items-center gap-xs font-code-sm text-code-sm">
+<span class="material-symbols-outlined text-[14px]">call_split</span>
+                    main branch
+                </div>
+</div>
+<div class="flex flex-col gap-xs flex-1">
+<a class="flex items-center gap-sm px-md py-sm bg-secondary-container text-on-secondary-container rounded-lg hover:bg-surface-container-highest transition-colors transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">folder</span>
+                    Files
+                </a>
+<a class="flex items-center gap-sm px-md py-sm text-on-surface-variant hover:bg-surface-variant rounded-lg hover:bg-surface-container-highest transition-colors transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined">commit</span>
+                    Commits
+                </a>
+<a class="flex items-center gap-sm px-md py-sm text-on-surface-variant hover:bg-surface-variant rounded-lg hover:bg-surface-container-highest transition-colors transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined">group</span>
+                    Reviewers
+                </a>
+<a class="flex items-center gap-sm px-md py-sm text-on-surface-variant hover:bg-surface-variant rounded-lg hover:bg-surface-container-highest transition-colors transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined">settings</span>
+                    Settings
+                </a>
+<a class="flex items-center gap-sm px-md py-sm text-on-surface-variant hover:bg-surface-variant rounded-lg hover:bg-surface-container-highest transition-colors transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined">feedback</span>
+                    Feedback
+                </a>
+</div>
+<div class="mt-auto pt-lg">
+<button class="w-full bg-primary-container text-on-primary-container hover:bg-primary transition-colors py-sm rounded-DEFAULT font-bold flex items-center justify-center gap-xs border border-primary-container">
+<span class="material-symbols-outlined text-[18px]">play_arrow</span>
+                    Run Analysis
+                </button>
+</div>
+</nav>
+<!-- Main Content Area -->
+<main class="flex-1 overflow-y-auto p-margin-desktop bg-[#0d0f12] relative flex flex-col gap-lg">
+<!-- Dashboard Header -->
+<div class="flex justify-between items-end border-b border-outline-variant pb-md">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface">Analysis Overview</h1>
+<p class="text-on-surface-variant mt-xs font-body-lg text-body-lg">Latest scan completed 2 minutes ago</p>
+</div>
+<div class="flex gap-sm">
+<button class="bg-surface-container px-md py-sm rounded border border-outline-variant text-on-surface hover:bg-surface-container-highest transition-colors flex items-center gap-xs">
+<span class="material-symbols-outlined text-[18px]">download</span>
+                        Export Report
+                    </button>
+</div>
+</div>
+<!-- Top Bento Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-md">
+<!-- Main Score Dial -->
+<div class="col-span-1 lg:col-span-1 bg-[#111418] rounded-xl border border-[#21262d] p-lg flex flex-col items-center justify-center relative overflow-hidden group">
+<div class="absolute inset-0 bg-primary-container opacity-5 mix-blend-overlay group-hover:opacity-10 transition-opacity"></div>
+<h2 class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-widest mb-lg self-start">Sekku Score</h2>
+<div class="relative w-48 h-48 flex items-center justify-center">
+<svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+<!-- Background Track -->
+<circle cx="50" cy="50" fill="none" r="45" stroke="#21262d" stroke-width="6"></circle>
+<!-- Progress Track -->
+<circle class="transition-all duration-1000 ease-out drop-shadow-[0_0_8px_rgba(0,212,255,0.4)]" cx="50" cy="50" fill="none" r="45" stroke="#00d4ff" stroke-dasharray="283" stroke-dashoffset="45" stroke-width="6"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="font-display-lg text-display-lg text-on-surface">84</span>
+<span class="text-on-surface-variant font-code-sm text-code-sm">/ 100</span>
+</div>
+</div>
+<div class="mt-md text-center">
+<span class="inline-flex items-center gap-xs bg-[#005d27] text-[#6bff8f] px-2 py-1 rounded font-code-sm text-code-sm bg-opacity-20 border border-[#005d27]">
+<span class="material-symbols-outlined text-[14px]">trending_up</span>
+                            +3 from last scan
+                        </span>
+</div>
+</div>
+<!-- Metrics Column -->
+<div class="col-span-1 lg:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-md">
+<!-- Security Card -->
+<div class="bg-[#111418] rounded-xl border border-[#21262d] p-md flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<div class="p-sm bg-[#005d27] bg-opacity-20 rounded border border-[#005d27] text-[#6bff8f]">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">security</span>
+</div>
+<span class="font-headline-md text-headline-md text-[#6bff8f]">92</span>
+</div>
+<div class="mt-md">
+<h3 class="font-label-caps text-label-caps text-on-surface-variant">Security</h3>
+<div class="w-full bg-[#21262d] h-1.5 mt-2 rounded-full overflow-hidden">
+<div class="bg-[#6bff8f] h-full" style="width: 92%"></div>
+</div>
+</div>
+</div>
+<!-- Performance Card -->
+<div class="bg-[#111418] rounded-xl border border-[#21262d] p-md flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<div class="p-sm bg-[#93000a] bg-opacity-20 rounded border border-[#93000a] text-[#ffb4ab]">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">speed</span>
+</div>
+<span class="font-headline-md text-headline-md text-[#ffb4ab]">76</span>
+</div>
+<div class="mt-md">
+<h3 class="font-label-caps text-label-caps text-on-surface-variant">Performance</h3>
+<div class="w-full bg-[#21262d] h-1.5 mt-2 rounded-full overflow-hidden">
+<div class="bg-[#ffb4ab] h-full" style="width: 76%"></div>
+</div>
+</div>
+</div>
+<!-- Architecture Card -->
+<div class="bg-[#111418] rounded-xl border border-[#21262d] p-md flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<div class="p-sm bg-[#00586b] bg-opacity-20 rounded border border-[#00586b] text-[#a8e8ff]">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">account_tree</span>
+</div>
+<span class="font-headline-md text-headline-md text-[#a8e8ff]">88</span>
+</div>
+<div class="mt-md">
+<h3 class="font-label-caps text-label-caps text-on-surface-variant">Architecture</h3>
+<div class="w-full bg-[#21262d] h-1.5 mt-2 rounded-full overflow-hidden">
+<div class="bg-[#a8e8ff] h-full" style="width: 88%"></div>
+</div>
+</div>
+</div>
+<!-- AI Verdict Span -->
+<div class="col-span-1 sm:col-span-3 bg-[#111418] rounded-xl border border-[#21262d] p-md ai-gradient-border relative overflow-hidden flex flex-col sm:flex-row gap-md items-start sm:items-center">
+<div class="absolute -right-20 -top-20 w-64 h-64 bg-secondary-container opacity-5 blur-[50px] rounded-full pointer-events-none"></div>
+<div class="w-12 h-12 rounded bg-[#161b22] border border-secondary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-secondary-container text-[24px]">smart_toy</span>
+</div>
+<div class="flex-1">
+<h3 class="font-label-caps text-label-caps text-on-secondary-container mb-xs">Senior Engineer's Verdict</h3>
+<p class="font-body-md text-body-md text-on-surface leading-relaxed">
+                                The overall architecture remains solid, but the recent changes to <code class="font-code-sm text-code-sm bg-[#21262d] px-1 rounded">auth.py</code> introduce a potential timing attack vector during token validation. Performance has also regressed slightly due to unindexed queries in <code class="font-code-sm text-code-sm bg-[#21262d] px-1 rounded">database.js</code>. Recommend immediate remediation of the auth flow.
+                            </p>
+</div>
+<button class="shrink-0 bg-[#21262d] hover:bg-[#333538] text-on-surface border border-outline-variant px-sm py-xs rounded font-code-sm text-code-sm transition-colors flex items-center gap-xs">
+                            View Details
+                            <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Findings List -->
+<div class="bg-[#111418] rounded-xl border border-[#21262d] flex flex-col overflow-hidden">
+<div class="p-md border-b border-[#21262d] flex justify-between items-center bg-[#161b22]">
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-semibold">Key Findings</h2>
+<div class="flex gap-sm">
+<span class="px-2 py-1 bg-[#93000a] text-[#ffb4ab] bg-opacity-20 rounded text-[10px] font-code-sm border border-[#93000a]">1 Critical</span>
+<span class="px-2 py-1 bg-[#695d00] text-[#ffe16b] bg-opacity-20 rounded text-[10px] font-code-sm border border-[#695d00]">4 Warnings</span>
+</div>
+</div>
+<div class="divide-y divide-[#21262d]">
+<!-- Finding Item 1 -->
+<div class="p-md flex items-start gap-md hover:bg-[#161b22] transition-colors group cursor-pointer">
+<div class="mt-1 w-2 h-2 rounded-full bg-error shadow-[0_0_8px_rgba(255,180,171,0.6)] shrink-0"></div>
+<div class="flex-1">
+<div class="flex items-center gap-sm mb-1">
+<span class="font-code-sm text-code-sm bg-[rgba(239,68,68,0.1)] text-error px-1.5 py-0.5 rounded border border-[rgba(239,68,68,0.2)]">CRITICAL</span>
+<span class="font-code-md text-code-md text-on-surface font-semibold">Timing Attack Vulnerability</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-2">Constant-time string comparison is not used for token validation, potentially allowing timing attacks to forge authentication.</p>
+<div class="flex items-center gap-md text-on-surface-variant font-code-sm text-code-sm">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">description</span> auth.py</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">data_object</span> Line 142</span>
+</div>
+</div>
+<button class="opacity-0 group-hover:opacity-100 transition-opacity bg-surface-variant text-on-surface px-3 py-1 rounded border border-outline-variant font-label-caps text-[10px]">Fix</button>
+</div>
+<!-- Finding Item 2 -->
+<div class="p-md flex items-start gap-md hover:bg-[#161b22] transition-colors group cursor-pointer">
+<div class="mt-1 w-2 h-2 rounded-full bg-[#ffe16b] shadow-[0_0_8px_rgba(255,225,107,0.4)] shrink-0"></div>
+<div class="flex-1">
+<div class="flex items-center gap-sm mb-1">
+<span class="font-code-sm text-code-sm bg-[rgba(234,179,8,0.1)] text-[#ffe16b] px-1.5 py-0.5 rounded border border-[rgba(234,179,8,0.2)]">WARNING</span>
+<span class="font-code-md text-code-md text-on-surface font-semibold">Unindexed Query Performance</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-2">Query on 'user_sessions' collection lacks appropriate indexes, causing full collection scans during peak load.</p>
+<div class="flex items-center gap-md text-on-surface-variant font-code-sm text-code-sm">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">description</span> database.js</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">data_object</span> Line 58</span>
+</div>
+</div>
+<button class="opacity-0 group-hover:opacity-100 transition-opacity bg-surface-variant text-on-surface px-3 py-1 rounded border border-outline-variant font-label-caps text-[10px]">Review</button>
+</div>
+<!-- Finding Item 3 -->
+<div class="p-md flex items-start gap-md hover:bg-[#161b22] transition-colors group cursor-pointer">
+<div class="mt-1 w-2 h-2 rounded-full bg-primary-container shrink-0"></div>
+<div class="flex-1">
+<div class="flex items-center gap-sm mb-1">
+<span class="font-code-sm text-code-sm bg-primary-container bg-opacity-10 text-primary-container px-1.5 py-0.5 rounded border border-primary-container border-opacity-20">INFO</span>
+<span class="font-code-md text-code-md text-on-surface font-semibold">Deprecated API Usage</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-2">Usage of legacy formatting module detected. Consider migrating to the new structured logging standard.</p>
+<div class="flex items-center gap-md text-on-surface-variant font-code-sm text-code-sm">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">description</span> logger.ts</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">data_object</span> Line 22</span>
+</div>
+</div>
+<button class="opacity-0 group-hover:opacity-100 transition-opacity bg-surface-variant text-on-surface px-3 py-1 rounded border border-outline-variant font-label-caps text-[10px]">Ignore</button>
+</div>
+</div>
+</div>
+</main>
+</div>
+
+
+</body></html>
