@@ -1,0 +1,421 @@
+@import "@fontsource/dela-gothic-one/400.css";
+@import "@fontsource-variable/martian-mono/wdth.css";
+
+/* ============================================================
+   Sekku: a code review is a marked-up printout.
+   Warm carbon desk, cream listing paper, highlighter marks.
+   Display: Dela Gothic One. Everything else: Martian Mono.
+   ============================================================ */
+
+:root {
+  color-scheme: dark;
+  --display: "Dela Gothic One", "Martian Mono Variable", ui-sans-serif, sans-serif;
+  --mono: "Martian Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --desk: #14120e;
+  --desk-2: #1a1812;
+  --desk-3: #23201a;
+  --desk-4: #2d2a22;
+  --line: rgba(236, 228, 205, 0.13);
+  --line-2: rgba(236, 228, 205, 0.26);
+
+  --paper: #ece4cd;
+  --paper-2: #ded5ba;
+  --ink: #17140d;
+  --ink-2: #4d4733;
+  --ink-3: #6e6850;
+
+  --text: #ece4cd;
+  --text-2: #b9b199;
+  --text-3: #8d8670;
+
+  /* highlighter marks */
+  --hi-pink: #ff5c7f;
+  --hi-yellow: #ffd23f;
+  --hi-cyan: #46d6ff;
+  --hi-green: #7be8a4;
+
+  /* mascot palette */
+  --yellow: #ffd23f;
+  --pink: #ff5c7f;
+
+  --crit: var(--hi-pink);
+  --warn: var(--hi-yellow);
+  --info: var(--hi-cyan);
+  --ok: var(--hi-green);
+
+  --good: var(--hi-green);
+  --mid: var(--hi-yellow);
+  --bad: var(--hi-pink);
+
+  --radius-sm: 4px;
+  --radius: 6px;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--desk);
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background: var(--desk);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13.5px;
+  font-stretch: 88%;
+  font-variation-settings: "wdth" 88;
+  line-height: 1.75;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+/* Display type is a single, very heavy weight. Never synthesise bold. */
+.display,
+h1.display,
+h2.display,
+h3.display {
+  font-family: var(--display);
+  font-weight: 400;
+  font-stretch: 100%;
+  font-variation-settings: normal;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 650;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--hi-yellow);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--hi-yellow);
+  color: var(--ink);
+}
+
+kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border: 1px solid var(--line-2);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  color: var(--text-2);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background 0.14s var(--ease), color 0.14s var(--ease), border-color 0.14s var(--ease),
+    transform 0.14s var(--ease);
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--text);
+  background: var(--desk-3);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.btn-primary {
+  border-color: var(--hi-yellow);
+  background: var(--hi-yellow);
+  color: var(--ink);
+}
+
+.btn-primary:hover:not(:disabled) {
+  border-color: #ffe27a;
+  background: #ffe27a;
+}
+
+.btn-quiet {
+  border-color: transparent;
+  color: var(--text-2);
+}
+
+.btn-quiet:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--desk-3);
+  color: var(--text);
+}
+
+.btn-sm {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 12.5px;
+}
+
+.btn-lg {
+  height: 52px;
+  padding: 0 26px;
+  font-size: 14.5px;
+}
+
+/* ---------- Inputs ---------- */
+
+.field {
+  display: grid;
+  gap: 8px;
+}
+
+.field label {
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.input {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  outline: 0;
+  background: var(--desk-2);
+  color: var(--text);
+  transition: border-color 0.14s var(--ease), box-shadow 0.14s var(--ease);
+}
+
+.input::placeholder {
+  color: var(--text-3);
+}
+
+.input:hover {
+  border-color: color-mix(in srgb, var(--text) 45%, transparent);
+}
+
+.input:focus {
+  border-color: var(--hi-yellow);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--hi-yellow) 22%, transparent);
+}
+
+/* The "paste a repo" prompt. */
+.cmd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 16px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  background: var(--desk-2);
+  color: var(--hi-yellow);
+  transition: border-color 0.14s var(--ease), box-shadow 0.14s var(--ease);
+}
+
+.cmd:focus-within {
+  border-color: var(--hi-yellow);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--hi-yellow) 18%, transparent);
+}
+
+.cmd svg {
+  flex: none;
+}
+
+.cmd input {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.cmd input::placeholder {
+  color: var(--text-3);
+}
+
+.cmd .btn {
+  height: 42px;
+}
+
+/* ---------- Small parts ---------- */
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 9px;
+  border: 1px solid var(--line-2);
+  border-radius: 4px;
+  color: var(--text-2);
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.tone-good {
+  --tone: var(--good);
+}
+.tone-mid {
+  --tone: var(--mid);
+}
+.tone-bad {
+  --tone: var(--bad);
+}
+
+.sev-critical {
+  --c: var(--crit);
+}
+.sev-warning {
+  --c: var(--warn);
+}
+.sev-info {
+  --c: var(--info);
+}
+
+/* Cream listing paper with tractor-feed holes down both edges. */
+.paper {
+  position: relative;
+  background-color: var(--paper);
+  background-image: radial-gradient(circle at 13px 14px, var(--desk) 4.5px, transparent 5.5px),
+    radial-gradient(circle at calc(100% - 13px) 14px, var(--desk) 4.5px, transparent 5.5px);
+  background-size: 26px 28px, 26px 28px;
+  background-position: 0 0, 100% 0;
+  background-repeat: repeat-y;
+  color: var(--ink);
+}
+
+.paper {
+  --text: var(--ink);
+  --text-2: var(--ink-2);
+  --text-3: var(--ink-3);
+  --line: rgba(23, 20, 13, 0.16);
+  --line-2: rgba(23, 20, 13, 0.34);
+}
+
+/* ---------- Mascot ---------- */
+
+.mascot {
+  display: block;
+  overflow: visible;
+}
+
+.mascot-ink {
+  stroke: var(--ink);
+}
+
+.mascot-pupils {
+  transition: transform 0.12s linear;
+}
+
+.mascot-hands {
+  transform: translateY(96px);
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.mascot-hands.is-up {
+  transform: translateY(0);
+}
+
+.mascot-bob {
+  animation: bob 1.6s ease-in-out infinite;
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(-6px) rotate(-2deg);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

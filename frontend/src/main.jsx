@@ -1,604 +1,304 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import {
-  AlertTriangle,
-  ArrowRight,
-  Bell,
-  BrainCircuit,
-  CheckCircle2,
-  ChevronRight,
-  Code2,
-  Command,
-  DatabaseZap,
-  Eye,
-  Gauge,
-  GitBranch,
-  History,
-  LayoutDashboard,
-  LockKeyhole,
-  LogOut,
-  Search,
-  ShieldCheck,
-  Sparkles,
-  UserPlus,
-  Zap,
-} from "lucide-react";
-import "./styles.css";
+import { History as HistoryIcon, Sparkles, User } from "lucide-react";
+import "./styles/base.css";
+import "./styles/landing.css";
+import "./styles/auth.css";
+import "./styles/app.css";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
-const TOKEN_KEY = "sekku_access_token";
+import Mascot from "./components/Mascot.jsx";
+import Brand from "./components/Brand.jsx";
+import Landing from "./pages/Landing.jsx";
+import Auth from "./pages/Auth.jsx";
+import Review from "./pages/Review.jsx";
+import History from "./pages/History.jsx";
+import Account from "./pages/Account.jsx";
+import { useRoute } from "./lib/router.js";
+import { PENDING_REPO_KEY, TOKEN_KEY, apiFetch, checkHealth, normalizeGithubUrl } from "./lib/api.js";
+
+function readToken() {
+  try {
+    return localStorage.getItem(TOKEN_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
+function writeToken(value) {
+  try {
+    if (value) localStorage.setItem(TOKEN_KEY, value);
+    else localStorage.removeItem(TOKEN_KEY);
+  } catch {
+    /* private mode: the session just won't survive a reload */
+  }
+}
 
 function App() {
-  const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY) || "");
+  const [path, go] = useRoute();
+  const [token, setToken] = useState(readToken);
   const [user, setUser] = useState(null);
-  const [authMode, setAuthMode] = useState("login");
+  const [booting, setBooting] = useState(Boolean(readToken()));
+  const [apiStatus, setApiStatus] = useState("checking");
+
+  const [authLoading, setAuthLoading] = useState(false);
+  const [authError, setAuthError] = useState("");
+
   const [repoUrl, setRepoUrl] = useState("");
   const [review, setReview] = useState(null);
-  const [history, setHistory] = useState([]);
-  const [activeView, setActiveView] = useState("overview");
-  const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
-  const [authLoading, setAuthLoading] = useState(false);
   const [error, setError] = useState("");
+  const [history, setHistory] = useState([]);
+  const [historyLoaded, setHistoryLoaded] = useState(false);
+  const runId = useRef(0);
+  const leaving = useRef(false);
 
+  const logout = useCallback(
+    (message = "") => {
+      leaving.current = true;
+      writeToken("");
+      setToken("");
+      setUser(null);
+      setReview(null);
+      setHistory([]);
+      setHistoryLoaded(false);
+      setRepoUrl("");
+      setError("");
+      setAuthError(typeof message === "string" ? message : "");
+      go(typeof message === "string" && message ? "/signin" : "/");
+    },
+    [go],
+  );
+
+  /** Authenticated call. A 401 means the session is gone, so sign out. */
+  const authed = useCallback(
+    (apiPath, options = {}) =>
+      apiFetch(apiPath, { ...options, token }).catch((err) => {
+        if (err.status === 401) logout("Your session expired. Sign in again.");
+        throw err;
+      }),
+    [token, logout],
+  );
+
+  // API health, polled gently so the dock dot is honest.
   useEffect(() => {
-    if (!token) return;
+    let live = true;
+    const ping = () =>
+      checkHealth()
+        .then(() => live && setApiStatus("online"))
+        .catch(() => live && setApiStatus("offline"));
+    ping();
+    const id = setInterval(ping, 30000);
+    return () => {
+      live = false;
+      clearInterval(id);
+    };
+  }, []);
+
+  // Restore the session: GET /auth/me.
+  useEffect(() => {
+    if (!token) {
+      setBooting(false);
+      return;
+    }
+    if (user) return;
+    let live = true;
     apiFetch("/api/v1/auth/me", { token })
-      .then(setUser)
-      .catch(() => {
-        localStorage.removeItem(TOKEN_KEY);
-        setToken("");
-      });
-  }, [token]);
+      .then((profile) => live && setUser(profile))
+      .catch((err) => {
+        if (!live) return;
+        // Only drop the token when the server says it is invalid, not when the API is just down.
+        if (err.status === 401) {
+          writeToken("");
+          setToken("");
+        } else {
+          setAuthError(err.message);
+        }
+      })
+      .finally(() => live && setBooting(false));
+    return () => {
+      live = false;
+    };
+  }, [token, user]);
 
+  // Carry the repo typed on the landing page into the app.
   useEffect(() => {
-    if (!token || !user) return;
-    apiFetch("/api/v1/reviews/history", { token })
-      .then(setHistory)
-      .catch(() => setHistory([]));
-  }, [token, user, review]);
+    if (!user) return;
+    try {
+      const pending = sessionStorage.getItem(PENDING_REPO_KEY);
+      if (pending) {
+        setRepoUrl(pending);
+        sessionStorage.removeItem(PENDING_REPO_KEY);
+      }
+    } catch {
+      /* ignore */
+    }
+  }, [user]);
 
-  const findings = useMemo(() => {
-    const items = review?.findings || [];
-    if (!query.trim()) return items;
-    const needle = query.toLowerCase();
-    return items.filter((finding) =>
-      `${finding.title} ${finding.description} ${finding.file} ${finding.category} ${finding.severity}`
-        .toLowerCase()
-        .includes(needle),
-    );
-  }, [query, review]);
+  // GET /reviews/history whenever a review lands or the user changes.
+  useEffect(() => {
+    if (!user) return;
+    let live = true;
+    authed("/api/v1/reviews/history")
+      .then((items) => live && setHistory(items))
+      .catch(() => live && setHistory([]))
+      .finally(() => live && setHistoryLoaded(true));
+    return () => {
+      live = false;
+    };
+  }, [user, review, authed]);
 
   async function handleAuth(event) {
     event.preventDefault();
-    setError("");
+    setAuthError("");
     setAuthLoading(true);
-    const formData = new FormData(event.currentTarget);
-    const payload = Object.fromEntries(formData.entries());
-    const path = authMode === "login" ? "/api/v1/auth/login" : "/api/v1/auth/signup";
-
+    const payload = Object.fromEntries(new FormData(event.currentTarget).entries());
+    const endpoint = path === "/signup" ? "/api/v1/auth/signup" : "/api/v1/auth/login";
     try {
-      const response = await apiFetch(path, { method: "POST", body: payload });
-      localStorage.setItem(TOKEN_KEY, response.access_token);
+      const response = await apiFetch(endpoint, { method: "POST", body: payload });
+      writeToken(response.access_token);
       setToken(response.access_token);
       setUser(response.user);
+      go("/app");
     } catch (err) {
-      setError(err.message);
+      setAuthError(err.message);
     } finally {
       setAuthLoading(false);
     }
   }
 
-  async function analyzeRepository(event, explicitUrl) {
+  async function analyze(event, explicitUrl) {
     event?.preventDefault();
     const githubUrl = normalizeGithubUrl(explicitUrl || repoUrl);
-    if (!githubUrl.startsWith("https://github.com/")) {
-      setError("Enter a GitHub repository URL that starts with https://github.com/.");
+    if (!/^https:\/\/github\.com\/[^/\s]+\/[^/\s]+/.test(githubUrl)) {
+      setError("Enter a GitHub repo link like https://github.com/owner/repo.");
       return;
     }
-
+    const id = ++runId.current;
     setError("");
     setLoading(true);
-    setActiveView("overview");
+    setRepoUrl(githubUrl);
+    go("/app");
     try {
-      const result = await apiFetch("/api/v1/reviews", {
-        method: "POST",
-        token,
-        body: { github_url: githubUrl },
-      });
-      setReview(result);
-      setRepoUrl(githubUrl);
+      const result = await authed("/api/v1/reviews", { method: "POST", body: { github_url: githubUrl } });
+      if (id === runId.current) setReview(result);
     } catch (err) {
-      setError(err.message);
+      if (id === runId.current && err.status !== 401) setError(err.message);
     } finally {
-      setLoading(false);
+      if (id === runId.current) setLoading(false);
     }
   }
 
-  function logout() {
-    localStorage.removeItem(TOKEN_KEY);
-    setToken("");
-    setUser(null);
-    setReview(null);
-    setHistory([]);
+  const route = useMemo(() => {
+    if (path === "/signin" || path === "/signup") return path;
+    if (path.startsWith("/app")) return path;
+    return "/";
+  }, [path]);
+
+  // Route guards.
+  useEffect(() => {
+    if (booting) return;
+    if (!route.startsWith("/app")) leaving.current = false;
+    if (!user && route.startsWith("/app") && !leaving.current) go("/signin");
+    if (user && (route === "/signin" || route === "/signup")) go("/app");
+  }, [booting, user, route, go]);
+
+  if (booting) {
+    return (
+      <main className="auth" aria-busy="true">
+        <Mascot size={170} mood="reading" bob look={false} />
+      </main>
+    );
   }
+
+  if (route === "/") return <Landing user={user} go={go} />;
 
   if (!user) {
     return (
-      <AuthShell
-        mode={authMode}
-        setMode={setAuthMode}
+      <Auth
+        mode={route === "/signup" ? "signup" : "signin"}
+        go={go}
         onSubmit={handleAuth}
         loading={authLoading}
-        error={error}
+        error={authError}
       />
     );
   }
 
+  const tab = route === "/app/history" ? "history" : route === "/app/account" ? "account" : "review";
+
   return (
-    <div className="app-shell">
-      <Sidebar activeView={activeView} setActiveView={setActiveView} user={user} logout={logout} />
-      <main className="workspace">
-        <TopBar user={user} />
-        <section className="hero-panel">
-          <div className="hero-copy-block">
-            <div className="hero-orbit">
-              <span><BrainCircuit size={16} /> Gemini</span>
-              <span><DatabaseZap size={16} /> Chroma</span>
-              <span><Eye size={16} /> RAG</span>
-            </div>
-            <p className="eyebrow">AI code intelligence</p>
-            <h1>Review GitHub repositories with calm, precise signal.</h1>
-            <p className="hero-copy">
-              Sekku combines semantic repo context, structured Gemini review chains, and saved history
-              so teams can move from risk to action quickly.
-            </p>
-          </div>
-          <form className="repo-form" onSubmit={analyzeRepository}>
-            <GitBranch size={18} />
-            <input
-              value={repoUrl}
-              onChange={(event) => setRepoUrl(event.target.value)}
-              placeholder="https://github.com/owner/repo"
-              aria-label="GitHub repository URL"
-            />
-            <button type="submit" disabled={loading}>
-              {loading ? "Analyzing" : "Analyze"}
-              <ArrowRight size={16} />
-            </button>
-          </form>
-        </section>
-
-        {error ? <div className="notice error"><AlertTriangle size={18} />{error}</div> : null}
-        {loading ? <LoadingReview /> : null}
-
-        <div className="content-grid">
-          <section className="primary-stack">
-            {review ? (
-              <>
-                <ScoreOverview review={review} />
-                <ViewTabs activeView={activeView} setActiveView={setActiveView} />
-                <FindingsPanel
-                  review={review}
-                  findings={findings}
-                  query={query}
-                  setQuery={setQuery}
-                  activeView={activeView}
-                />
-              </>
-            ) : (
-              <EmptyState onExample={(url) => analyzeRepository(null, url)} />
-            )}
-          </section>
-          <aside className="right-rail">
-            <HistoryPanel history={history} onSelect={(url) => analyzeRepository(null, url)} />
-            <SystemPanel review={review} />
-          </aside>
-        </div>
-      </main>
-    </div>
-  );
-}
-
-function AuthShell({ mode, setMode, onSubmit, loading, error }) {
-  const isSignup = mode === "signup";
-  return (
-    <main className="auth-page">
-      <section className="auth-brand">
-        <nav className="auth-nav">
-          <div className="auth-logo">
-            <div className="brand-mark">S</div>
-            <div>
-              <strong>Sekku</strong>
-              <span>AI Review Workspace</span>
-            </div>
-          </div>
-          <span className="auth-nav-pill"><Command size={14} /> Production review OS</span>
-        </nav>
-        <div className="auth-hero-copy">
-          <p className="eyebrow">AI code intelligence</p>
-          <h1>Ship code with a second senior reviewer in the room.</h1>
-          <p>
-            Sekku turns a GitHub repository into a structured engineering review with semantic
-            context, category scores, saved history, and fixes your team can act on.
-          </p>
-        </div>
-        <div className="auth-proof">
-          <span><ShieldCheck size={16} /> Structured AI review</span>
-          <span><Zap size={16} /> Semantic repo context</span>
-          <span><History size={16} /> Saved reports</span>
-        </div>
-        <div className="landing-showcase">
-          <div className="showcase-card score-preview">
-            <div>
-              <span className="mini-label">Repository score</span>
-              <strong>87</strong>
-            </div>
-            <div className="mini-ring" />
-          </div>
-          <div className="showcase-card finding-preview">
-            <span className="mini-label">Top finding</span>
-            <strong>Unbounded token scan</strong>
-            <p>Performance risk detected in parser loop with suggested bounded traversal.</p>
-          </div>
-          <div className="showcase-card pipeline-preview">
-            {["GitHub", "Chroma", "Gemini"].map((item) => (
-              <span key={item}><CheckCircle2 size={14} /> {item}</span>
-            ))}
-          </div>
-        </div>
-        <div className="landing-metrics">
-          <div><strong>4</strong><span>review lenses</span></div>
-          <div><strong>RAG</strong><span>repo context</span></div>
-          <div><strong>JSON</strong><span>typed output</span></div>
-        </div>
-      </section>
-      <aside className="auth-side">
-        <section className="auth-card">
-          <div className="auth-card-header">
-            <p className="eyebrow">Workspace access</p>
-            <h2>{isSignup ? "Create account" : "Welcome back"}</h2>
-            <p>{isSignup ? "Start your first repository review." : "Continue your review workspace."}</p>
-          </div>
-          <form onSubmit={onSubmit} className="auth-form">
-            {isSignup ? <input name="name" placeholder="Full name" minLength="2" required /> : null}
-            <input name="email" type="email" placeholder="Email address" required />
-            <input name="password" type="password" placeholder="Password" minLength={isSignup ? 8 : 1} required />
-            {error ? <div className="notice error small"><AlertTriangle size={16} />{error}</div> : null}
-            <button type="submit" disabled={loading}>
-              {isSignup ? <UserPlus size={17} /> : <LockKeyhole size={17} />}
-              {loading ? "Working" : isSignup ? "Create account" : "Sign in"}
-            </button>
-          </form>
-          <button className="text-button" type="button" onClick={() => setMode(isSignup ? "login" : "signup")}>
-            {isSignup ? "Already have an account? Sign in" : "New here? Create an account"}
-          </button>
-        </section>
-        <section className="auth-insight-card">
-          <div className="insight-header">
-            <Sparkles size={18} />
-            <span>Latest AI review</span>
-          </div>
-          <div className="insight-row">
-            <strong>Security</strong>
-            <span>100</span>
-          </div>
-          <div className="insight-row">
-            <strong>Performance</strong>
-            <span>82</span>
-          </div>
-          <div className="insight-bar"><span /></div>
-          <p>Prioritized findings with file, line, severity, and concrete remediation guidance.</p>
-        </section>
-      </aside>
-    </main>
-  );
-}
-
-function Sidebar({ activeView, setActiveView, user, logout }) {
-  const items = [
-    ["overview", LayoutDashboard, "Overview"],
-    ["security", ShieldCheck, "Security"],
-    ["performance", Zap, "Performance"],
-    ["architecture", Code2, "Architecture"],
-    ["history", History, "History"],
-  ];
-  return (
-    <aside className="sidebar">
-      <div className="sidebar-brand">
-        <div className="brand-mark small">S</div>
-        <div>
-          <strong>Sekku</strong>
-          <span>Review OS</span>
-        </div>
+    <>
+      <TopBar tab={tab} go={go} user={user} apiStatus={apiStatus} historyCount={history.length} />
+      <div className="m-top">
+        <Brand onClick={() => go("/")} />
+        <span className={`api ${apiStatus}`}>
+          <i />
+          {apiStatus === "online" ? "api online" : apiStatus === "offline" ? "api offline" : "checking"}
+        </span>
       </div>
-      <nav>
-        {items.map(([key, Icon, label]) => (
-          <button
-            key={key}
-            className={activeView === key ? "active" : ""}
-            onClick={() => setActiveView(key)}
-            type="button"
-          >
-            <Icon size={18} />
+      <main>
+        {tab === "review" ? (
+          <Review
+            user={user}
+            repoUrl={repoUrl}
+            setRepoUrl={setRepoUrl}
+            analyze={analyze}
+            review={review}
+            loading={loading}
+            error={error}
+            history={history}
+          />
+        ) : null}
+        {tab === "history" ? (
+          <History history={history} loaded={historyLoaded} loading={loading} onRerun={(url) => analyze(null, url)} go={go} />
+        ) : null}
+        {tab === "account" ? (
+          <Account user={user} history={history} logout={() => logout()} apiStatus={apiStatus} />
+        ) : null}
+      </main>
+      <nav className="m-tabs" aria-label="App">
+        {NAV.map(([key, to, Icon, label]) => (
+          <button key={key} type="button" aria-current={tab === key ? "page" : undefined} onClick={() => go(to)}>
+            <Icon size={20} />
             {label}
           </button>
         ))}
       </nav>
-      <div className="sidebar-user">
-        <div className="avatar">{user.name.slice(0, 1).toUpperCase()}</div>
-        <div>
-          <strong>{user.name}</strong>
-          <span>{user.email}</span>
-        </div>
-      </div>
-      <button className="logout-button" type="button" onClick={logout}>
-        <LogOut size={17} />
-        Log out
-      </button>
-    </aside>
+    </>
   );
 }
 
-function TopBar({ user }) {
+const NAV = [
+  ["review", "/app", Sparkles, "review"],
+  ["history", "/app/history", HistoryIcon, "history"],
+  ["account", "/app/account", User, "account"],
+];
+
+function TopBar({ tab, go, user, apiStatus, historyCount }) {
   return (
-    <header className="topbar">
-      <div>
-        <p className="eyebrow">Workspace</p>
-        <h2>Good to see you, {user.name.split(" ")[0]}.</h2>
-      </div>
-      <div className="topbar-actions">
-        <button type="button" aria-label="Notifications"><Bell size={18} /></button>
-        <button type="button" aria-label="Search"><Search size={18} /></button>
+    <header className="top">
+      <div className="top-inner">
+        <Brand onClick={() => go("/")} look />
+        <nav className="top-nav" aria-label="App">
+          {NAV.map(([key, to, , label]) => (
+            <button key={key} type="button" className="tab" aria-current={tab === key ? "page" : undefined} onClick={() => go(to)}>
+              {label}
+              {key === "history" && historyCount ? <span className="count">{historyCount}</span> : null}
+            </button>
+          ))}
+        </nav>
+        <div className="top-end">
+          <span className={`api ${apiStatus}`} title="Sekku API status">
+            <i />
+            {apiStatus === "online" ? "api online" : apiStatus === "offline" ? "api offline" : "checking"}
+          </span>
+          <button className="avatar" type="button" onClick={() => go("/app/account")} aria-label={`Account: ${user.name}`}>
+            {user.name.slice(0, 1).toUpperCase()}
+          </button>
+        </div>
       </div>
     </header>
   );
-}
-
-function ScoreOverview({ review }) {
-  const scores = review.category_scores || {};
-  const severityCounts = countSeverity(review.findings || []);
-  const cards = [
-    ["Security", scores.security, ShieldCheck],
-    ["Performance", scores.performance, Zap],
-    ["Architecture", scores.architecture, Code2],
-    ["Quality", scores.code_quality, CheckCircle2],
-  ];
-  return (
-    <section className="score-section">
-      <div className="score-hero">
-        <div className="score-ring" style={{ "--score": review.overall_score }}>
-          <span>{review.overall_score}</span>
-          <small>score</small>
-        </div>
-        <div>
-          <p className="eyebrow">Latest report</p>
-          <h2>{repoLabel(review.repository)}</h2>
-          <p>{review.summary}</p>
-          <div className="meta-row">
-            <span>{review.repository?.filtered_files || 0} files analyzed</span>
-            <span>{review.findings?.length || 0} findings</span>
-            <span>{review.cache?.review_results_hit ? "Cache hit" : "Fresh AI review"}</span>
-          </div>
-        </div>
-      </div>
-      <div className="severity-strip">
-        <div className="severity-tile critical">
-          <span>{severityCounts.CRITICAL}</span>
-          <strong>Critical</strong>
-        </div>
-        <div className="severity-tile warning">
-          <span>{severityCounts.WARNING}</span>
-          <strong>Warnings</strong>
-        </div>
-        <div className="severity-tile info">
-          <span>{severityCounts.INFO}</span>
-          <strong>Info</strong>
-        </div>
-      </div>
-      <div className="metric-grid">
-        {cards.map(([label, score, Icon]) => (
-          <div className="metric-card" key={label}>
-            <Icon size={18} />
-            <span>{label}</span>
-            <strong>{score?.score ?? 100}</strong>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function ViewTabs({ activeView, setActiveView }) {
-  return (
-    <div className="tabs">
-      {["overview", "security", "performance", "architecture"].map((tab) => (
-        <button
-          key={tab}
-          className={activeView === tab ? "active" : ""}
-          onClick={() => setActiveView(tab)}
-          type="button"
-        >
-          {titleCase(tab)}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function FindingsPanel({ review, findings, query, setQuery, activeView }) {
-  const scopedFindings = activeView === "overview" || activeView === "history"
-    ? findings
-    : findings.filter((finding) => {
-        if (activeView === "architecture") {
-          return ["architecture", "code_quality"].includes((finding.category || "").toLowerCase());
-        }
-        return (finding.category || "").toLowerCase() === activeView;
-      });
-
-  return (
-    <section className="panel">
-      <div className="panel-header">
-        <div>
-          <p className="eyebrow">Findings</p>
-          <h2>{activeView === "overview" ? "Action queue" : `${titleCase(activeView)} review`}</h2>
-        </div>
-        <label className="search-box">
-          <Search size={16} />
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Filter findings" />
-        </label>
-      </div>
-      <div className="finding-list">
-        {scopedFindings.length ? (
-          scopedFindings.map((finding, index) => <FindingCard finding={finding} key={`${finding.file}-${finding.line}-${index}`} />)
-        ) : (
-          <div className="empty-inline">
-            <CheckCircle2 size={20} />
-            No findings in this view.
-          </div>
-        )}
-      </div>
-    </section>
-  );
-}
-
-function FindingCard({ finding }) {
-  return (
-    <article className="finding-card">
-      <div className={`severity-dot ${finding.severity.toLowerCase()}`} />
-      <div>
-        <div className="finding-title">
-          <span className={`pill ${finding.severity.toLowerCase()}`}>{finding.severity}</span>
-          <span className="pill neutral">{finding.category}</span>
-          <strong>{finding.title}</strong>
-        </div>
-        <p>{finding.description}</p>
-        <div className="code-ref">
-          {finding.file}:{finding.line}
-          <ChevronRight size={14} />
-          {finding.suggestion}
-        </div>
-      </div>
-    </article>
-  );
-}
-
-function HistoryPanel({ history, onSelect }) {
-  return (
-    <section className="panel compact">
-      <div className="panel-header">
-        <div>
-          <p className="eyebrow">Saved</p>
-          <h2>Review history</h2>
-        </div>
-      </div>
-      <div className="history-list">
-        {history.length ? (
-          history.map((item) => (
-            <button type="button" key={item.id} onClick={() => onSelect(item.github_url)}>
-              <span>{repoLabel(item.repository)}</span>
-              <strong>{item.overall_score}</strong>
-              <small>{item.findings_count} findings</small>
-            </button>
-          ))
-        ) : (
-          <p className="muted">Saved reports will appear here after your first authenticated review.</p>
-        )}
-      </div>
-    </section>
-  );
-}
-
-function SystemPanel({ review }) {
-  return (
-    <section className="panel compact">
-      <div className="panel-header">
-        <div>
-          <p className="eyebrow">Pipeline</p>
-          <h2>Runtime status</h2>
-        </div>
-      </div>
-      <div className="pipeline-list">
-        {[
-          ["GitHub fetch", GitBranch],
-          ["Chroma index", DatabaseZap],
-          ["Semantic context", BrainCircuit],
-          ["Gemini review", Sparkles],
-        ].map(([label, Icon], index) => (
-          <div key={label}>
-            <span className={review ? "done" : ""}>{review ? <CheckCircle2 size={14} /> : index + 1}</span>
-            <Icon size={16} />
-            {label}
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function EmptyState({ onExample }) {
-  return (
-    <section className="empty-state">
-      <Sparkles size={28} />
-      <h2>Start with a repository URL.</h2>
-      <p>Run a review to see scores, prioritized findings, and cached history here.</p>
-      <button type="button" onClick={() => onExample("https://github.com/tiangolo/fastapi")}>
-        Try FastAPI
-        <ArrowRight size={16} />
-      </button>
-    </section>
-  );
-}
-
-function LoadingReview() {
-  return (
-    <div className="notice">
-      <Gauge size={18} className="spin" />
-      Fetching source, building semantic context, and running review chains.
-    </div>
-  );
-}
-
-async function apiFetch(path, { method = "GET", token, body } = {}) {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    method,
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  const payload = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const detail = payload.detail || payload.error?.message || payload.message || "Request failed.";
-    throw new Error(detail);
-  }
-  return payload;
-}
-
-function normalizeGithubUrl(value) {
-  const trimmed = value.trim();
-  if (!trimmed) return "";
-  if (trimmed.startsWith("github.com/")) return `https://${trimmed}`;
-  return trimmed.replace(/\/$/, "");
-}
-
-function repoLabel(repository = {}) {
-  return `${repository.owner || "owner"}/${repository.name || "repository"}`;
-}
-
-function countSeverity(findings) {
-  return findings.reduce(
-    (counts, finding) => {
-      counts[finding.severity] = (counts[finding.severity] || 0) + 1;
-      return counts;
-    },
-    { CRITICAL: 0, WARNING: 0, INFO: 0 },
-  );
-}
-
-function titleCase(value) {
-  return value.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
 createRoot(document.getElementById("root")).render(<App />);
