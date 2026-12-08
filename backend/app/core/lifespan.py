@@ -32,6 +32,7 @@ async def app_lifespan(app: FastAPI):
         chroma_persist_directory=settings.chroma_persist_directory,
         supabase_configured=bool(settings.supabase_url and settings.supabase_key),
         gemini_configured=bool(settings.gemini_api_key),
+        llm_providers=settings.llm_providers,
     )
 
     try:

@@ -1,4 +1,4 @@
-"""LangChain-powered Gemini review chains for Sekku."""
+"""LangChain review chains for Sekku (Gemini first, Ollama as fallback)."""
 
 from __future__ import annotations
 
@@ -10,7 +10,6 @@ from pathlib import PurePosixPath
 
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import Runnable
-from langchain_google_genai import ChatGoogleGenerativeAI
 from pydantic import BaseModel, Field
 
 from app.core.config import get_settings
@@ -39,9 +38,17 @@ class LLMReviewService:
         """Initialize Gemini configuration and construct all review chains."""
 
         settings = get_settings()
+        self._settings = settings
         api_key = settings.gemini_api_key or os.getenv("GOOGLE_API_KEY")
-        if not api_key:
-            raise ConfigurationError("Set GEMINI_API_KEY or GOOGLE_API_KEY before using the LLM review service.")
+        self._providers = [p.strip().lower() for p in settings.llm_providers.split(",") if p.strip()]
+        if "gemini" in self._providers and not api_key:
+            self._providers.remove("gemini")
+        if "ollama" in self._providers and not settings.ollama_base_url:
+            self._providers.remove("ollama")
+        if not self._providers:
+            raise ConfigurationError(
+                "No LLM available. Set GEMINI_API_KEY, or set OLLAMA_BASE_URL and run an Ollama model."
+            )
 
         self._api_key = api_key
         self._model_name = settings.gemini_model
@@ -149,12 +156,10 @@ class LLMReviewService:
     def _build_chain(self, category: ReviewCategory) -> Runnable:
         """Construct a structured LangChain pipeline for a single review category."""
 
-        llm = ChatGoogleGenerativeAI(
-            api_key=self._api_key,
-            model=self._model_name,
-            temperature=self._temperature,
-            max_output_tokens=self._max_output_tokens,
-        ).with_structured_output(ReviewResult)
+        # Providers run in LLM_PROVIDERS order. If one fails (quota, rate limit,
+        # network, bad structured output) the next one answers the same prompt.
+        runnables = [self._build_llm(name) for name in self._providers]
+        llm = runnables[0].with_fallbacks(runnables[1:]) if len(runnables) > 1 else runnables[0]
 
         prompt = ChatPromptTemplate.from_messages(
             [
@@ -163,6 +168,38 @@ class LLMReviewService:
             ]
         )
         return prompt | llm
+
+    def _build_llm(self, provider: str) -> Runnable:
+        """Create one structured-output model for the named provider."""
+
+        if provider == "gemini":
+            from langchain_google_genai import ChatGoogleGenerativeAI
+
+            model = ChatGoogleGenerativeAI(
+                api_key=self._api_key,
+                model=self._model_name,
+                temperature=self._temperature,
+                max_output_tokens=self._max_output_tokens,
+                max_retries=1,  # fail over fast instead of retrying a spent quota
+            )
+        elif provider == "ollama":
+            from langchain_ollama import ChatOllama
+
+            options = dict(
+                base_url=self._settings.ollama_base_url,
+                model=self._settings.ollama_model,
+                temperature=self._temperature,
+                num_predict=self._max_output_tokens,
+                num_ctx=self._settings.ollama_num_ctx,
+            )
+            try:
+                # qwen3 "thinks" first by default, which is slow and can break JSON output.
+                model = ChatOllama(**options, reasoning=False)
+            except Exception:  # older langchain-ollama without `reasoning`
+                model = ChatOllama(**options)
+        else:
+            raise ConfigurationError(f"Unknown LLM provider: {provider}")
+        return model.with_structured_output(ReviewResult)
 
     async def _invoke_chain(
         self,

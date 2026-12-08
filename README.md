@@ -1,107 +1,61 @@
-# Sekku
+<p align="center"><img src="docs/banner.svg" alt="Sekku, with Sek the reviewer" width="100%"></p>
 
-Sekku is a full-stack, AI-powered code review and repository intelligence platform. It analyzes GitHub repositories by leveraging Retrieval-Augmented Generation (RAG) and Large Language Models (LLMs) to provide automated, semantic code reviews across security, performance, architecture, and code quality vectors.
+**Sekku** reads a whole public GitHub repo, scores it, and marks up what to fix: the file, the line and the change to make. Four passes (security, performance, architecture, code quality) run over the code with RAG context from the rest of the repo.
 
-## Architecture Overview
+<p align="center"><img src="docs/landing.png" alt="Landing page" width="49%"> <img src="docs/report.png" alt="Review report" width="49%"></p>
 
-The system is decoupled into a React SPA and a FastAPI backend service. The backend handles repository fetching, chunking, embedding, vector storage, and structured LLM review generation.
+## What you get
 
-```mermaid
-graph TD
-    subgraph Frontend
-        UI[React / Vite SPA]
-    end
+- A score out of 100, per-pass scores, and findings with severity, file, line and a suggested fix
+- A ruler of hotspots per file, built from the real line numbers
+- History of past reviews, and "copy as markdown" for any report
+- Sign in with email and password; reviews are cached per repo fingerprint
 
-    subgraph Backend Services [FastAPI Backend]
-        API[API Router]
-        Auth[Auth Service]
-        GHService[GitHub Fetcher]
-        RAG[RAG Service]
-        LLM[LLM Review Service]
-    end
+## How it works
 
-    subgraph External Dependencies
-        GH[GitHub API]
-        Gemini[Google Gemini API]
-    end
-
-    subgraph Storage
-        Chroma[(ChromaDB)]
-        SQLite[(SQLite)]
-    end
-
-    UI <-->|REST| API
-    API --> Auth
-    Auth <--> SQLite
-    
-    API --> GHService
-    GHService <-->|Fetch Source| GH
-    
-    API --> RAG
-    RAG <-->|Embeddings / Search| Chroma
-    
-    API --> LLM
-    LLM <-->|Structured Prompts| Gemini
-    RAG -->|Semantic Context| LLM
+```
+React + Vite  ──REST──▶  FastAPI ──▶ GitHub (fetch .py .js .ts .jsx .tsx)
+                            │──▶ ChromaDB + MiniLM embeddings (repo context)
+                            │──▶ Gemini, then Ollama if Gemini fails
+                            └──▶ SQLite (users, history)
 ```
 
-## Core Technologies
+## Run it
 
-### Backend
-* **FastAPI**: Asynchronous REST API framework.
-* **LangChain & Google GenAI**: Orchestrates the LLM chains using Gemini models (e.g., `gemini-2.5-flash`).
-* **ChromaDB & Sentence Transformers**: Local vector database utilizing `all-MiniLM-L6-v2` for semantic search and context retrieval.
-* **SQLite**: Relational persistence for user accounts and historical review data.
-* **PyGithub**: Integration with GitHub for fetching repository contents.
+You need Python 3.12+, Node 18+, a GitHub token and a Gemini key (or a local Ollama model).
 
-### Frontend
-* **React 18 & Vite**: Component-based UI with fast HMR.
-* **Lucide React**: Vector iconography.
-* **Vanilla CSS**: Custom design system without heavy component libraries.
-
-## Local Development
-
-### Prerequisites
-* Python 3.12+
-* Node.js 18+
-* GitHub Personal Access Token
-* Google Gemini API Key
-
-### Backend Setup
-
-1. Initialize the virtual environment and install dependencies:
 ```bash
+# backend
 cd backend
-python -m venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-```
+cp .env.example .env        # set GITHUB_TOKEN, GEMINI_API_KEY, AUTH_SECRET_KEY
+uvicorn app.main:app --reload --port 8000
 
-2. Configure environment variables:
-```bash
-cp .env.example .env
-```
-Ensure you populate `GEMINI_API_KEY`, `GITHUB_TOKEN`, and `AUTH_SECRET_KEY` in the `.env` file.
-
-3. Start the API server:
-```bash
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
-```
-
-### Frontend Setup
-
-1. Install Node modules:
-```bash
+# frontend (new terminal)
 cd frontend
 npm install
+npm run dev                 # http://localhost:5173
 ```
 
-2. Start the development server:
-```bash
-npm run dev
+The frontend reads `VITE_API_BASE_URL` (default `http://localhost:8000`).
+
+## Models
+
+Gemini answers first. If it hits a quota or rate limit, the same prompt goes to a local Ollama model.
+
+```env
+LLM_PROVIDERS=gemini,ollama     # "ollama" alone skips Gemini
+OLLAMA_BASE_URL=http://localhost:11434
+OLLAMA_MODEL=qwen3:8b
 ```
-The frontend will be served at `http://localhost:5173`.
 
-## Deployment
+## Deploy
 
-The repository includes a `render.yaml` specification for deploying the backend via Render as a standard web service using Python 3.12. The frontend can be statically built (`npm run build`) and served via any standard CDN or static host.
+- **Frontend:** `npm run build`, then host `dist/` on Cloudflare Pages or any static host.
+- **Backend:** needs about 1 GB RAM and a persistent disk for SQLite and Chroma. Fly.io, Railway or Render (paid, with a disk) all work; `render.yaml` is included.
+- Before going live, set a long random `AUTH_SECRET_KEY` and set `ALLOWED_ORIGINS` to your frontend URL instead of `*`.
+
+## Design
+
+Dark desk, cream printout, highlighter marks. Type is Dela Gothic One and Martian Mono, both bundled. Sek, the mascot, follows your cursor and covers his eyes when you type a password.
